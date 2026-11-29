@@ -16,7 +16,7 @@ const FACES = [
 ];
 
 /** How much light a corner loses for each neighbour that crowds it. */
-const AO_LEVELS = [0.44, 0.65, 0.83, 1];
+const AO_LEVELS = [0.62, 0.78, 0.90, 1];
 
 /**
  * Mesh one chunk. `chunk` is {x, y, z} in chunk units. Returns interleaved vertices

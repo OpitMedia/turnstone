@@ -17,9 +17,9 @@ void main() {
   gl_Position = uViewProj * vec4(aPos, 1.0);
   vUV = aUV;
   float facing = max(dot(aNormal, uUp), 0.0);
-  float light = 0.40 + 0.50 * facing + 0.10 * max(aNormal.y, 0.0);
+  float light = 0.62 + 0.38 * facing + 0.09 * max(aNormal.y, 0.0);
   vLight = light * aAO;
-  vFog = clamp((length(aPos - uEye) - 30.0) / 48.0, 0.0, 1.0);
+  vFog = clamp((length(aPos - uEye) - 44.0) / 72.0, 0.0, 1.0);
 }`;
 
 const CHUNK_FRAG = `
@@ -51,7 +51,7 @@ void main() {
   gl_FragColor = uColor;
 }`;
 
-const FOG = [0.043, 0.055, 0.094];
+const FOG = [0.058, 0.073, 0.118];
 
 function compile(gl, type, source) {
   const shader = gl.createShader(type);

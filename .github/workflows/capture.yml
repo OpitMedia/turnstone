@@ -48,5 +48,6 @@ jobs:
           name: screenshots
           path: |
             screenshots/*.jpg
+            candidates/*.jpg
             shots-extra-lose.jpg
           if-no-files-found: error

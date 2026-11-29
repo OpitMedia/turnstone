@@ -19,6 +19,7 @@ import { stageShot } from './shots.js';
 const BEST_KEY = 'turnstone-best';
 const params = new URLSearchParams(window.location.search);
 const shot = params.get('shot');
+const shotView = Number.parseInt(params.get('view') ?? '0', 10) || 0;
 const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
 const seed = Number.isInteger(seedParam) ? seedParam : Math.floor(Math.random() * 4294967296);
 
@@ -316,7 +317,7 @@ function frame(now) {
 // ---- start ----
 
 if (shot) {
-  stageShot(shot, run);
+  stageShot(shot, run, shotView);
   uploadAll();
   hud.show(run.state.mode === MODE_TITLE ? 'title' : run.state.mode === MODE_PLAY ? 'play' : run.state.mode === MODE_WON ? 'won' : 'lost');
   if (run.state.mode === MODE_WON || run.state.mode === MODE_LOST) hud.showEnd(run.state.mode === MODE_WON, run.state, best);

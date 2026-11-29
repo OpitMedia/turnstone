@@ -104,16 +104,16 @@ export function buildAtlas() {
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, ATLAS_PX, ATLAS_PX);
 
-  paintTile(ctx, 0, { base: 0x12141f, light: 0x1e2233, dark: 0x080912, contrast: 0.5, cracks: true });
-  paintTile(ctx, 1, { base: 0x6d4a2f, light: 0x8a5f3b, dark: 0x4a3020, contrast: 0.42 });
-  paintTile(ctx, 2, { base: 0x5a6069, light: 0x767d86, dark: 0x3d434b, contrast: 0.38, bedding: true, cracks: true });
-  paintTile(ctx, 3, { base: 0x2c3340, light: 0x3c4757, dark: 0x171c26, contrast: 0.4, bedding: true, glints: 14 });
-  paintTile(ctx, 4, { base: 0x7a6a52, light: 0x9b8a6b, dark: 0x4f4334, contrast: 0.55 });
-  paintTile(ctx, 5, { base: 0x3a2a22, light: 0xffc24a, dark: 0x1b120e, contrast: 0.5, glints: 26 });
-  paintTile(ctx, 6, { base: 0x1f5f66, light: 0x3a9aa0, dark: 0x11383d, contrast: 0.4, cracks: false });
-  paintTile(ctx, 7, { base: 0x2a2350, light: 0x6b5bb0, dark: 0x14122b, contrast: 0.45, glints: 6 });
-  paintTile(ctx, 8, { base: 0xffd98a, light: 0xfff3cf, dark: 0xb8721f, contrast: 0.5, glints: 30 });
-  paintTile(ctx, 9, { base: 0x14373a, light: 0x59e0c8, dark: 0x0a1e21, contrast: 0.4, glints: 18 });
+  paintTile(ctx, 0, { base: 0x1b1e2c, light: 0x2a2f42, dark: 0x0c0e17, contrast: 0.5, cracks: true });
+  paintTile(ctx, 1, { base: 0x7d5636, light: 0x9c6b44, dark: 0x543a24, contrast: 0.42 });
+  paintTile(ctx, 2, { base: 0x6b7280, light: 0x878f9d, dark: 0x4a515c, contrast: 0.38, bedding: true, cracks: true });
+  paintTile(ctx, 3, { base: 0x3b4656, light: 0x4e5c70, dark: 0x232b37, contrast: 0.4, bedding: true, glints: 14 });
+  paintTile(ctx, 4, { base: 0x8a7a60, light: 0xab9a7c, dark: 0x5e5142, contrast: 0.55 });
+  paintTile(ctx, 5, { base: 0x4a362a, light: 0xffc24a, dark: 0x241a13, contrast: 0.5, glints: 26 });
+  paintTile(ctx, 6, { base: 0x2a7378, light: 0x49b2b8, dark: 0x17494e, contrast: 0.4, cracks: false });
+  paintTile(ctx, 7, { base: 0x3a3168, light: 0x8f7ae8, dark: 0x1b1740, contrast: 0.45, glints: 6 });
+  paintTile(ctx, 8, { base: 0xffd98a, light: 0xfff6d8, dark: 0xc07a24, contrast: 0.5, glints: 30 });
+  paintTile(ctx, 9, { base: 0x1b4a4d, light: 0x6cf0d6, dark: 0x0d2a2c, contrast: 0.4, glints: 18 });
 
   // A bevel around the plinth tile, so player-built blocks look made rather than dug.
   const ox = (6 % GRID) * TILE_PX;
