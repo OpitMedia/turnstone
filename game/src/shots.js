@@ -85,8 +85,20 @@ function tunnel(run, a, b) {
   }
 }
 
-/** Stage the named scene. */
+/**
+ * Stage a scene and then bake the light again, so the cinders, moss and Heart the scene placed
+ * actually glow in the frame.
+ */
 export function stageShot(name, run, view = 0) {
+  stage(name, run, view);
+  if (run.state.mode !== MODE_TITLE) {
+    run.light.bakeAll();
+    run.world.markAllDirty();
+  }
+}
+
+/** The scenes themselves. */
+function stage(name, run, view) {
   run.reset();
   if (name === 'title' || !name) {
     run.state.mode = MODE_TITLE;
@@ -104,6 +116,7 @@ export function stageShot(name, run, view = 0) {
     run.state.satchel = { 7: 12, 2: 5, 3: 8, 5: 3, 10: 2 };
     run.state.message = 'The lantern drinks it: +30 light';
     run.state.messageLeft = 3;
+    run.state.bannerLeft = 0;
 
     if (view === 1 && spot) {
       // In a burrow, a cinder glowing at the end of it.

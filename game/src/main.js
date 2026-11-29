@@ -226,11 +226,11 @@ function readInput() {
 function titleCamera(time) {
   const mid = WORLD / 2;
   const angle = time * 0.07;
-  const radius = 26;
-  const eye = [mid + Math.cos(angle) * radius, mid - 12 + Math.sin(time * 0.23) * 2, mid + Math.sin(angle) * radius];
-  const dx = mid + 6 - eye[0];
-  const dy = mid - 22 - eye[1];
-  const dz = mid + 6 - eye[2];
+  const radius = 21;
+  const eye = [mid + Math.cos(angle) * radius, mid - 9 + Math.sin(time * 0.23) * 2, mid + Math.sin(angle) * radius];
+  const dx = mid + 4 - eye[0];
+  const dy = mid - 20 - eye[1];
+  const dz = mid + 4 - eye[2];
   const len = Math.hypot(dx, dy, dz) || 1;
   return { eye, fwd: [dx / len, dy / len, dz / len], up: [0, 1, 0] };
 }
