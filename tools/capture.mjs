@@ -11,7 +11,7 @@ const seed = process.argv[3] ?? '7';
 // The four the entry ships, plus one spare fail-state frame for the maker to look at.
 const finals = [
   { file: 'screenshots/1-title.jpg', shot: 'title', view: 0 },
-  { file: 'screenshots/2-play.jpg', shot: 'play', view: 1 },
+  { file: 'screenshots/2-play.jpg', shot: 'play', view: 0 },
   { file: 'screenshots/3-turn.jpg', shot: 'turn', view: 1 },
   { file: 'screenshots/4-heart.jpg', shot: 'heart', view: 1 },
   { file: 'shots-extra-lose.jpg', shot: 'lose', view: 0 },
