@@ -222,15 +222,15 @@ function readInput() {
   strafe = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
 }
 
-/** The title card's slow orbit around the sleeping Heart. */
+/** The title card's slow orbit above the floor of the hollow, the sleeping Heart off to one side. */
 function titleCamera(time) {
   const mid = WORLD / 2;
   const angle = time * 0.07;
-  const radius = 33;
-  const eye = [mid + Math.cos(angle) * radius, mid + 10 + Math.sin(time * 0.23) * 2.5, mid + Math.sin(angle) * radius];
-  const dx = mid - eye[0];
-  const dy = mid - 1 - eye[1];
-  const dz = mid - eye[2];
+  const radius = 26;
+  const eye = [mid + Math.cos(angle) * radius, mid - 12 + Math.sin(time * 0.23) * 2, mid + Math.sin(angle) * radius];
+  const dx = mid + 6 - eye[0];
+  const dy = mid - 22 - eye[1];
+  const dz = mid + 6 - eye[2];
   const len = Math.hypot(dx, dy, dz) || 1;
   return { eye, fwd: [dx / len, dy / len, dz / len], up: [0, 1, 0] };
 }

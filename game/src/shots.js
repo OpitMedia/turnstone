@@ -24,14 +24,21 @@ function carve(run, cx, cy, cz, rx, ry, rz) {
   }
 }
 
-/** A floor of plinth tiles where the cells are empty. */
-function slab(run, cx, cy, cz, rx, rz) {
-  for (let x = cx - rx; x <= cx + rx; x += 1) {
-    for (let z = cz - rz; z <= cz + rz; z += 1) {
-      if (Math.abs(x - cx) + Math.abs(z - cz) > rx + 1) continue;
-      if (run.world.get(x, cy, z) === 0) put(run, x, cy, z, PLINTH);
+/** The nearest cell to (x, y, z) that has three blocks of air above it, searched in rings. */
+function freeSpot(run, x, y, z) {
+  const open = (px, py, pz) =>
+    run.world.get(px, py, pz) === 0 && run.world.get(px, py + 1, pz) === 0 && run.world.get(px, py + 2, pz) === 0;
+  for (let r = 0; r <= 14; r += 1) {
+    for (let dy = -3; dy <= 6; dy += 1) {
+      for (let dz = -r; dz <= r; dz += 1) {
+        for (let dx = -r; dx <= r; dx += 1) {
+          if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+          if (open(x + dx, y + dy, z + dz)) return [x + dx, y + dy, z + dz];
+        }
+      }
     }
   }
+  return [x, y, z];
 }
 
 function lookAt(run, target) {
@@ -43,12 +50,17 @@ function lookAt(run, target) {
   run.player.setView([dx / len, dy / len, dz / len], run.spin.up());
 }
 
-/** Put the body at (x, z) and drop it onto the first surface below. */
-function standOn(run, x, z, y) {
-  run.player.pos[0] = x;
-  run.player.pos[1] = y;
-  run.player.pos[2] = z;
+/** Stand the body in an open cell on a small plinth platform built under it. */
+function standInAir(run, x, y, z) {
+  const [px, py, pz] = freeSpot(run, Math.round(x), Math.round(y), Math.round(z));
+  for (let dx = -1; dx <= 1; dx += 1) {
+    for (let dz = -1; dz <= 1; dz += 1) put(run, px + dx, py - 1, pz + dz, PLINTH);
+  }
+  run.player.pos[0] = px + 0.5;
+  run.player.pos[1] = py + 0.4;
+  run.player.pos[2] = pz + 0.5;
   run.player.settleOn(run.spin.up());
+  return [px, py, pz];
 }
 
 /** Walk the run forward a few frames with no input so the staging settles. */
@@ -94,30 +106,27 @@ export function stageShot(name, run, view = 0) {
     run.state.messageLeft = 3;
 
     if (view === 1 && spot) {
-      // Standing in a burrow with a cinder glowing at the end of it.
+      // In a burrow, a cinder glowing at the end of it.
       const inward = Math.sign(spot.x - mid) || 1;
-      const cx = spot.x - inward * 5;
+      const cx = spot.x - inward * 4;
       carve(run, cx, spot.y, spot.z, 2, 2, 2);
-      standOn(run, cx + 0.5, spot.z + 0.5, spot.y + 2);
-      lookAt(run, [spot.x + 0.5, spot.y + 0.5, spot.z + 0.5]);
+      run.player.pos[0] = cx + 0.5;
+      run.player.pos[1] = spot.y + 0.4;
+      run.player.pos[2] = spot.z + 0.5;
+      run.player.settleOn(run.spin.up());
       put(run, spot.x, spot.y, spot.z, CINDER);
+      lookAt(run, [spot.x + 0.5, spot.y + 0.5, spot.z + 0.5]);
       settle(run, 20);
       return;
     }
 
     if (view === 2) {
-      // Up on a plinth platform built out over the floor, the hollow opening up below.
-      const px = mid + 14;
-      const pz = mid - 10;
-      const py = mid - 12;
-      carve(run, px, py + 2, pz, 4, 4, 4);
-      slab(run, px, py, pz, 4, 4);
-      standOn(run, px + 0.5, pz + 0.5, py + 2);
-      lookAt(run, [mid - 6, py + 2, mid + 8]);
-      put(run, px + 4, py + 1, pz, GRAVEL);
-      put(run, px + 4, py + 2, pz, GRAVEL);
-      put(run, px - 3, py + 1, pz - 2, GRAVEL);
-      settle(run, 6);
+      // Built out over the floor, the hollow opening up below.
+      standInAir(run, mid + 16, mid - 6, mid - 12);
+      lookAt(run, [mid - 8, mid - 22, mid + 12]);
+      put(run, mid + 20, mid - 5, mid - 12, GRAVEL);
+      put(run, mid + 20, mid - 4, mid - 12, GRAVEL);
+      settle(run, 8);
       return;
     }
 
@@ -128,23 +137,24 @@ export function stageShot(name, run, view = 0) {
       const cz = spot.z - inward * 7;
       carve(run, cx, spot.y, cz, 2, 2, 2);
       tunnel(run, [cx, spot.y, cz], [spot.x, spot.y, spot.z - inward * 2]);
-      standOn(run, cx + 0.5, cz + 0.5, spot.y + 2);
-      lookAt(run, [spot.x + 0.5, spot.y + 0.5, spot.z + 0.5]);
+      run.player.pos[0] = cx + 0.5;
+      run.player.pos[1] = spot.y + 0.4;
+      run.player.pos[2] = cz + 0.5;
+      run.player.settleOn(run.spin.up());
       put(run, spot.x, spot.y, spot.z, CINDER);
+      lookAt(run, [spot.x + 0.5, spot.y + 0.5, spot.z + 0.5]);
       for (let i = 0; i < 5; i += 1) put(run, cx + 1, spot.y + 2 + (i % 2), cz + inward * (2 + i), GRAVEL);
       settle(run, 8);
       return;
     }
 
-    // Standing on the floor of the hollow where a run begins, the walls climbing away overhead.
-    const fy = spawn[1];
-    carve(run, Math.floor(spawn[0]), Math.floor(fy) + 1, Math.floor(spawn[2]), 3, 2, 3);
-    standOn(run, spawn[0], spawn[2], fy + 2);
-    lookAt(run, [mid - 6, fy + 11, mid + 12]);
-    for (let i = 0; i < 3; i += 1) put(run, Math.floor(spawn[0]) + 2, Math.floor(fy) + i, Math.floor(spawn[2]) - 1, PLINTH);
-    for (let i = 0; i < 3; i += 1) run.dig({ x: Math.floor(spawn[0]) - 2, y: Math.floor(fy) - 1 + i, z: Math.floor(spawn[2]) + 1 });
-    put(run, Math.floor(spawn[0]) - 3, Math.floor(fy) + 1, Math.floor(spawn[2]) + 2, GRAVEL);
-    settle(run, 18);
+    // Up on the built ledge, looking across the whole hollow: the twist's stage.
+    run.state.cinders = 3;
+    const where = standInAir(run, mid + 13, mid - 4, mid - 13);
+    lookAt(run, [mid - 10, mid - 18, mid + 10]);
+    for (let i = 0; i < 4; i += 1) put(run, where[0] + 2, where[1] - 1 + i, where[2], PLINTH);
+    for (let i = 0; i < 5; i += 1) put(run, where[0] + 3, where[1] + 3, where[2] - 2 + i, GRAVEL);
+    settle(run, 10);
     return;
   }
 
@@ -156,29 +166,27 @@ export function stageShot(name, run, view = 0) {
     run.state.satchel = { 7: 9, 2: 14, 3: 6, 5: 11, 10: 1 };
 
     if (view === 1) {
-      // Mid-roll on a built platform, gravel pouring past the camera.
-      const px = mid + 12;
-      const pz = mid - 8;
-      const py = mid - 8;
-      carve(run, px, py + 2, pz, 4, 4, 4);
-      slab(run, px, py, pz, 4, 4);
-      standOn(run, px + 0.5, pz + 0.5, py + 2);
-      lookAt(run, [mid - 4, py, mid + 6]);
+      // Mid-roll out over the floor, gravel pouring past the camera.
+      const where = standInAir(run, mid + 14, mid - 2, mid - 6);
+      lookAt(run, [mid - 6, mid - 20, mid + 8]);
       run.spin.forceTurn({ fwd: run.player.fwd, up: run.player.up }, 0.5);
-      for (let i = 0; i < 12; i += 1) put(run, px - 3 + (i % 4), py + 5 + (i % 3), pz - 3 + Math.floor(i / 4), GRAVEL);
+      for (let i = 0; i < 14; i += 1) put(run, where[0] - 3 + (i % 4), where[1] + 4 + (i % 3), where[2] - 3 + Math.floor(i / 4), GRAVEL);
       settle(run, 5);
       run.state.banner = 'THE WORLD TURNS';
       run.state.bannerLeft = 2;
       return;
     }
 
-    // Mid-roll on the floor where the run started: the horizon has tipped and gravel slides.
-    carve(run, Math.floor(spawn[0]), Math.floor(spawn[1]) + 1, Math.floor(spawn[2]), 4, 2, 4);
-    standOn(run, spawn[0], spawn[2], spawn[1] + 2);
-    lookAt(run, [mid - 4, spawn[1] + 12, mid + 10]);
+    // Mid-roll on the floor where the run starts: the horizon has tipped and the gravel slides.
+    carve(run, Math.floor(spawn[0]), Math.floor(spawn[1]) + 2, Math.floor(spawn[2]), 6, 4, 6);
+    run.player.pos[0] = spawn[0];
+    run.player.pos[1] = spawn[1] + 1;
+    run.player.pos[2] = spawn[2];
+    run.player.settleOn(run.spin.up());
+    lookAt(run, [mid - 10, spawn[1] + 16, mid + 10]);
     run.spin.forceTurn({ fwd: run.player.fwd, up: run.player.up }, 0.45);
-    for (let i = 0; i < 12; i += 1) {
-      put(run, Math.floor(spawn[0]) - 2 + (i % 4), Math.floor(spawn[1]) + 4 + (i % 3), Math.floor(spawn[2]) + 1 + Math.floor(i / 4), GRAVEL);
+    for (let i = 0; i < 16; i += 1) {
+      put(run, Math.floor(spawn[0]) - 3 + (i % 6), Math.floor(spawn[1]) + 4 + (i % 3), Math.floor(spawn[2]) + 1 + Math.floor(i / 6), GRAVEL);
     }
     settle(run, 4);
     run.state.banner = 'THE WORLD TURNS';
@@ -199,17 +207,18 @@ export function stageShot(name, run, view = 0) {
     run.state.banner = 'THE HEART IS AWAKE — REACH IT';
     run.state.bannerLeft = 3;
 
-    const dist = view === 1 ? 6 : view === 2 ? 14 : 9;
-    // The last climb: a mined corridor out to the Heart with a plinth walkway laid along it.
-    carve(run, heart.x, heart.y, heart.z, 5, 5, 5);
-    tunnel(run, [heart.x + 2, heart.y - 1, heart.z + dist], [heart.x + 2, heart.y, heart.z + 2]);
+    const dist = view === 1 ? 6 : view === 2 ? 16 : 10;
+    // The last climb: a chamber opened around the Heart and a plinth walkway carried out to it.
+    carve(run, heart.x, heart.y, heart.z, 7, 6, 7);
+    tunnel(run, [heart.x + 1, heart.y - 2, heart.z + dist], [heart.x + 1, heart.y - 1, heart.z + 2]);
     for (let i = 0; i <= dist; i += 1) {
-      const z = heart.z + dist - i;
-      put(run, heart.x + 2, heart.y - 2, z, PLINTH);
-      put(run, heart.x + 3, heart.y - 2, z, PLINTH);
-      if (i > 3) put(run, heart.x + 2, heart.y - 1, z, PLINTH);
+      put(run, heart.x + 1, heart.y - 3, heart.z + dist - i, PLINTH);
+      put(run, heart.x + 2, heart.y - 3, heart.z + dist - i, PLINTH);
     }
-    standOn(run, heart.x + 2.5, heart.z + dist + 0.5, heart.y - 1);
+    run.player.pos[0] = heart.x + 1.5;
+    run.player.pos[1] = heart.y - 1.6;
+    run.player.pos[2] = heart.z + dist + 0.5;
+    run.player.settleOn(run.spin.up());
     lookAt(run, [heart.x + 0.5, heart.y + 0.5, heart.z + 0.5]);
     settle(run, 6);
     return;
@@ -221,9 +230,8 @@ export function stageShot(name, run, view = 0) {
     run.state.placed = 44;
     run.state.turns = 4;
     run.state.satchel = { 7: 2, 2: 7, 3: 3, 5: 4, 10: 0 };
-    carve(run, Math.floor(spawn[0]), Math.floor(spawn[1]) + 1, Math.floor(spawn[2]), 3, 2, 3);
-    standOn(run, spawn[0], spawn[2], spawn[1] + 2);
-    lookAt(run, [mid - 2, spawn[1] + 4, mid - 10]);
+    standInAir(run, spawn[0], spawn[1] + 3, spawn[2] - 4);
+    lookAt(run, [mid - 6, spawn[1] + 6, mid - 4]);
     run.setFuel(0.35);
     run.step(1 / 60, { forward: 0, strafe: 0, jump: false, mine: false, place: false, interact: false, slot: -1 });
     return;
@@ -233,5 +241,3 @@ export function stageShot(name, run, view = 0) {
   run.state.banner = 'FIND THE EIGHT CINDERS';
   run.state.bannerLeft = 3.6;
 }
-
-export { LO, HI };
