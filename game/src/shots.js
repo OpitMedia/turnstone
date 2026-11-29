@@ -125,17 +125,22 @@ function stage(name, run, view) {
     run.state.bannerLeft = 0;
 
     if (view === 1 && spot) {
-      // In a burrow, a cinder glowing at the end of it.
-      const inward = Math.sign(spot.x - mid) || 1;
-      const cx = spot.x - inward * 4;
-      carve(run, cx, spot.y, spot.z, 2, 2, 2);
-      run.player.pos[0] = cx + 0.5;
-      run.player.pos[1] = spot.y + 0.4;
-      run.player.pos[2] = spot.z + 0.5;
-      run.player.settleOn(run.spin.up());
+      // At the mouth of a burrow dug into one wall, the cinder glowing at the far end.
+      const off = [spot.x - mid, spot.y - mid, spot.z - mid];
+      const mag = off.map(Math.abs);
+      const axis = mag[0] >= mag[1] && mag[0] >= mag[2] ? 0 : mag[1] >= mag[2] ? 1 : 2;
+      const sign = Math.sign(off[axis]) || 1;
+      const cam = [spot.x, spot.y, spot.z];
+      cam[axis] -= sign * 6;
+      carve(run, cam[0], cam[1], cam[2], 2, 2, 2);
+      carve(run, spot.x, spot.y, spot.z, 2, 2, 2);
       put(run, spot.x, spot.y, spot.z, CINDER);
+      run.player.pos[0] = cam[0] + 0.5;
+      run.player.pos[1] = cam[1];
+      run.player.pos[2] = cam[2] + 0.5;
+      run.player.settleOn(run.spin.up());
       lookAt(run, [spot.x + 0.5, spot.y + 0.5, spot.z + 0.5]);
-      settle(run, 20);
+      settle(run, 12);
       return;
     }
 
