@@ -50,6 +50,12 @@ function lookAt(run, target) {
   run.player.setView([dx / len, dy / len, dz / len], run.spin.up());
 }
 
+/** Aim a little above the horizon at (x, z): the view that shows a hollow rather than a floor. */
+function aimAcross(run, x, z, rise = 3) {
+  const eye = run.player.eye();
+  lookAt(run, [x, eye[1] + rise, z]);
+}
+
 /** Stand the body in an open cell on a small plinth platform built under it. */
 function standInAir(run, x, y, z) {
   const [px, py, pz] = freeSpot(run, Math.round(x), Math.round(y), Math.round(z));
@@ -161,13 +167,13 @@ function stage(name, run, view) {
       return;
     }
 
-    // Up on the built ledge, looking across the whole hollow: the twist's stage.
-    run.state.cinders = 3;
+    // Up on a built ledge, looking across the whole hollow: the twist's stage.
     const where = standInAir(run, mid + 13, mid - 4, mid - 13);
-    lookAt(run, [mid - 10, mid - 18, mid + 10]);
     for (let i = 0; i < 4; i += 1) put(run, where[0] + 2, where[1] - 1 + i, where[2], PLINTH);
     for (let i = 0; i < 5; i += 1) put(run, where[0] + 3, where[1] + 3, where[2] - 2 + i, GRAVEL);
+    aimAcross(run, mid - 14, mid + 12, 4);
     settle(run, 10);
+    aimAcross(run, mid - 14, mid + 12, 4);
     return;
   }
 
@@ -181,7 +187,7 @@ function stage(name, run, view) {
     if (view === 1) {
       // Mid-roll out over the floor, gravel pouring past the camera.
       const where = standInAir(run, mid + 14, mid - 2, mid - 6);
-      lookAt(run, [mid - 6, mid - 20, mid + 8]);
+      aimAcross(run, mid - 14, mid + 12, 5);
       run.spin.forceTurn({ fwd: run.player.fwd, up: run.player.up }, 0.5);
       for (let i = 0; i < 14; i += 1) put(run, where[0] - 3 + (i % 4), where[1] + 4 + (i % 3), where[2] - 3 + Math.floor(i / 4), GRAVEL);
       settle(run, 5);
@@ -196,7 +202,7 @@ function stage(name, run, view) {
     run.player.pos[1] = spawn[1] + 1;
     run.player.pos[2] = spawn[2];
     run.player.settleOn(run.spin.up());
-    lookAt(run, [mid - 10, spawn[1] + 16, mid + 10]);
+    aimAcross(run, mid - 12, mid + 12, 8);
     run.spin.forceTurn({ fwd: run.player.fwd, up: run.player.up }, 0.45);
     for (let i = 0; i < 16; i += 1) {
       put(run, Math.floor(spawn[0]) - 3 + (i % 6), Math.floor(spawn[1]) + 4 + (i % 3), Math.floor(spawn[2]) + 1 + Math.floor(i / 6), GRAVEL);
@@ -211,7 +217,6 @@ function stage(name, run, view) {
     const heart = run.state.heart;
     run.state.cinders = 8;
     run.state.heartLit = true;
-    put(run, heart.x, heart.y, heart.z, HEART_LIT);
     run.state.mined = 214;
     run.state.placed = 76;
     run.state.fuel = 49;
@@ -228,6 +233,8 @@ function stage(name, run, view) {
       put(run, heart.x + 1, heart.y - 3, heart.z + dist - i, PLINTH);
       put(run, heart.x + 2, heart.y - 3, heart.z + dist - i, PLINTH);
     }
+    // The Heart goes in after the chamber is cut, or the cut takes it away again.
+    put(run, heart.x, heart.y, heart.z, HEART_LIT);
     run.player.pos[0] = heart.x + 1.5;
     run.player.pos[1] = heart.y - 1.6;
     run.player.pos[2] = heart.z + dist + 0.5;
@@ -244,7 +251,7 @@ function stage(name, run, view) {
     run.state.turns = 4;
     run.state.satchel = { 7: 2, 2: 7, 3: 3, 5: 4, 10: 0 };
     standInAir(run, spawn[0], spawn[1] + 3, spawn[2] - 4);
-    lookAt(run, [mid - 6, spawn[1] + 6, mid - 4]);
+    aimAcross(run, mid - 10, mid + 6, 2);
     run.setFuel(0.35);
     run.step(1 / 60, { forward: 0, strafe: 0, jump: false, mine: false, place: false, interact: false, slot: -1 });
     return;
