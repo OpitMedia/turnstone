@@ -61,7 +61,7 @@ check('world generation', () => {
 
 check('meshing', () => {
   const start = performance.now();
-  const meshes = meshAll(world);
+  const meshes = meshAll(world, run.light);
   const ms = performance.now() - start;
   let quads = 0;
   let bytes = 0;

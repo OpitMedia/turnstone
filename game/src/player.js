@@ -224,21 +224,20 @@ export function createPlayer(world) {
       normalize(fwd);
       normalize(up);
     },
-    /** Snap the body onto the first surface it can stand on along `upDir` (used after staging). */
+    /** Snap the body onto the first surface below it along `upDir` (used to place a staged scene). */
     settleOn(upDir) {
       const { axis, sign } = axisOf(upDir);
       const ext = extents(upDir);
-      for (let i = 0; i < 200; i += 1) {
-        if (!overlaps([pos[0], pos[1], pos[2]], ext)) {
-          const probe = [pos[0], pos[1], pos[2]];
-          probe[axis] -= sign * 0.3;
-          if (overlaps(probe, ext)) {
-            grounded = true;
-            vel[axis] = 0;
-            return true;
-          }
+      if (overlaps(pos, ext)) unstick(upDir);
+      for (let i = 0; i < 400; i += 1) {
+        const probe = [pos[0], pos[1], pos[2]];
+        probe[axis] -= sign * 0.2;
+        if (overlaps(probe, ext)) {
+          grounded = true;
+          vel[axis] = 0;
+          return true;
         }
-        pos[axis] -= sign * 0.3;
+        pos[axis] = probe[axis];
       }
       return false;
     },

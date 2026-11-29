@@ -49,7 +49,7 @@ document.getElementById('best-score').textContent = best.toLocaleString('en-US')
 const chunkKey = (c) => c.x + 5 * (c.y + 5 * c.z);
 
 function uploadAll() {
-  for (const { chunk, mesh } of meshAll(world)) renderer.upload(chunkKey(chunk), mesh);
+  for (const { chunk, mesh } of meshAll(world, run.light)) renderer.upload(chunkKey(chunk), mesh);
   world.dirty.clear();
 }
 
@@ -62,7 +62,7 @@ function flushDirty(limit = 12) {
     const cx = key % 5;
     const cy = Math.floor(key / 5) % 5;
     const cz = Math.floor(key / 25);
-    renderer.upload(key, meshChunk(world, { x: cx, y: cy, z: cz }));
+    renderer.upload(key, meshChunk(world, { x: cx, y: cy, z: cz }, run.light));
     done += 1;
     if (done >= limit) break;
   }

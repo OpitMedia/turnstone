@@ -7,6 +7,7 @@ import { generateHollow } from './worldgen.js';
 import { createPlayer } from './player.js';
 import { createSpin } from './spin.js';
 import { createAvalanches } from './avalanche.js';
+import { createLight } from './light.js';
 
 export const MODE_TITLE = 'title';
 export const MODE_PLAY = 'play';
@@ -29,6 +30,7 @@ export function createRun(world, random) {
   const player = createPlayer(world);
   const spin = createSpin();
   const avalanches = createAvalanches(world);
+  const light = createLight(world);
 
   const state = {
     mode: MODE_TITLE,
@@ -85,6 +87,7 @@ export function createRun(world, random) {
     target = null;
     spin.reset();
     avalanches.refresh();
+    light.bakeAll();
     player.setView([0, 0, -1], spin.up());
     player.spawn(generated.spawn);
     return generated;
@@ -139,9 +142,12 @@ export function createRun(world, random) {
     state.fuel = Math.min(FUEL.max, state.fuel + FUEL.cinder);
     const spot = state.cinderSpots.find((c) => c.x === cell.x && c.y === cell.y && c.z === cell.z);
     if (spot) spot.taken = true;
+    light.bakeAll();
+    world.markAllDirty();
     if (state.cinders >= CINDERS) {
       state.heartLit = true;
       world.set(state.heart.x, state.heart.y, state.heart.z, HEART_LIT);
+      light.bakeAll();
       announce('THE HEART IS AWAKE — REACH IT', 4.4);
       say('A golden column opens at the centre of the hollow', 4);
     } else {
@@ -342,6 +348,7 @@ export function createRun(world, random) {
     player,
     spin,
     avalanches,
+    light,
     state,
     reset,
     start,

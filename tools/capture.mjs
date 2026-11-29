@@ -21,6 +21,7 @@ const finals = [
 const candidates = [
   { file: 'candidates/play-1.jpg', shot: 'play', view: 1 },
   { file: 'candidates/play-2.jpg', shot: 'play', view: 2 },
+  { file: 'candidates/play-3.jpg', shot: 'play', view: 3 },
   { file: 'candidates/turn-1.jpg', shot: 'turn', view: 1 },
   { file: 'candidates/heart-1.jpg', shot: 'heart', view: 1 },
   { file: 'candidates/heart-2.jpg', shot: 'heart', view: 2 },

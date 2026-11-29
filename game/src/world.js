@@ -44,6 +44,11 @@ export function createWorld() {
     if (lz === CHUNK - 1) markDirty(x, y, z + 1);
   }
 
+  /** Mark every chunk for a rebuild (after the light grid is baked again). */
+  function markAllDirty() {
+    for (let i = 0; i < CHUNKS * CHUNKS * CHUNKS; i += 1) dirty.add(i);
+  }
+
   function isSolid(x, y, z) {
     return solid(get(x, y, z));
   }
@@ -94,5 +99,5 @@ export function createWorld() {
     return null;
   }
 
-  return { cells, get, set, isSolid, isBreakable, raycast, scanSolid, dirty, inside, index };
+  return { cells, get, set, isSolid, isBreakable, raycast, scanSolid, dirty, markAllDirty, inside, index };
 }
