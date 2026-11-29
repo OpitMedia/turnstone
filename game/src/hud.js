@@ -73,7 +73,7 @@ export function createHud(atlasCanvas) {
   const cache = { fuel: -1, cinders: -1, score: -1, turn: -1, slot: -1, prompt: '', banner: '', compass: '' };
 
   function show(screen) {
-    el.hud.classList.toggle('hidden', screen !== 'play');
+    el.hud.classList.toggle('hidden', screen !== 'play' && screen !== 'locked');
     el.title.classList.toggle('shown', screen === 'title');
     el.end.classList.toggle('shown', screen === 'won' || screen === 'lost');
     el.lookHint.classList.toggle('hidden', screen !== 'locked');

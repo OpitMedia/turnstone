@@ -47,6 +47,7 @@ export function createRun(world, random) {
     heartLit: false,
     shake: 0,
     hurt: 0,
+    grace: 0,
     score: 0,
     best: 0,
     cinderSpots: [],
@@ -77,6 +78,7 @@ export function createRun(world, random) {
     state.heartLit = false;
     state.shake = 0;
     state.hurt = 0;
+    state.grace = 0;
     state.score = 0;
     breakProgress = 0;
     breakCell = null;
@@ -221,6 +223,7 @@ export function createRun(world, random) {
     if (state.messageLeft > 0) state.messageLeft -= dt;
     if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 2.4);
     if (state.hurt > 0) state.hurt = Math.max(0, state.hurt - dt * 2.8);
+    if (state.grace > 0) state.grace = Math.max(0, state.grace - dt);
 
     state.time += dt;
     if (input.look && (input.look.dx !== 0 || input.look.dy !== 0)) player.look(input.look.dx, input.look.dy);
@@ -236,6 +239,8 @@ export function createRun(world, random) {
       player.unstick(spin.up());
       avalanches.kick();
       state.shake = 1.15;
+      // A quarter turn can drop you thirty blocks: the landing from the turn itself is free.
+      state.grace = 4.5;
       announce('THE WORLD TURNS', 2.2);
       ev.turn = true;
     }
@@ -271,7 +276,9 @@ export function createRun(world, random) {
 
     const eye = player.eye();
     const impact = player.step(dt, wish, input.jump, up);
-    if (impact > PLAYER.fallSafe) hurt((impact - PLAYER.fallSafe) * 2.2, 'A hard landing');
+    if (impact > PLAYER.fallSafe && state.grace <= 0) {
+      hurt(Math.min(26, (impact - PLAYER.fallSafe) * 1.6), 'A hard landing');
+    }
 
     avalanches.step(dt, up, (x, y, z) => {
       if (!player.occupies(x, y, z)) return false;

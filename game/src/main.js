@@ -191,6 +191,7 @@ function handleEvents(ev) {
     audio.hurt();
   }
   if (ev.won) {
+    if (pointerLocked()) document.exitPointerLock();
     audio.win();
     hud.showEnd(true, run.state, run.state.best);
     try {
@@ -201,6 +202,7 @@ function handleEvents(ev) {
     document.getElementById('best-score').textContent = run.state.best.toLocaleString('en-US');
   }
   if (ev.lost) {
+    if (pointerLocked()) document.exitPointerLock();
     audio.lose();
     hud.showEnd(false, run.state, run.state.best);
     try {
