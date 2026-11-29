@@ -1,5 +1,6 @@
 [
-  { "name": "1-start.jpg", "query": "?shot=start&seed=7" },
-  { "name": "2-play.jpg", "query": "?shot=play&seed=7" },
-  { "name": "3-end.jpg", "query": "?shot=end&seed=7" }
+  { "name": "1-title.jpg", "query": "?shot=title&seed=7", "shows": "the title card over the sleeping hollow" },
+  { "name": "2-play.jpg", "query": "?shot=play&seed=7", "shows": "a run in progress: lantern, cinders 3/8, score, turn clock, cinder compass, the dormant Heart" },
+  { "name": "3-turn.jpg", "query": "?shot=turn&seed=7", "shows": "the twist mid-roll: the hollow a quarter turn over, gravel pouring, the HUD counting" },
+  { "name": "4-heart.jpg", "query": "?shot=heart&seed=7", "shows": "the woken Heart at the centre of the hollow with the plinth walkway built out to it" }
 ]
