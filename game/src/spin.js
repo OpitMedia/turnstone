@@ -110,9 +110,6 @@ export function createSpin() {
         rotateAround(view.fwd, AXIS, applied);
         rotateAround(view.up, AXIS, applied);
       }
-      view.up[0] = UPS[index][0];
-      view.up[1] = UPS[index][1];
-      view.up[2] = UPS[index][2];
     },
   };
 }

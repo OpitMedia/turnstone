@@ -80,8 +80,9 @@ export function meshChunk(world, chunk) {
 
             verts.push(px, py, pz, cu === 1 ? u1 : u0, cv === 1 ? v1 : v0, AO_LEVELS[ao], face.n[0], face.n[1], face.n[2]);
           }
-          // Two triangles, wound so the face is visible from the side it faces.
-          indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
+          // Two triangles wound counter-clockwise seen from the side the normal points to, so
+          // back-face culling keeps exactly the faces that open onto air.
+          indices.push(start, start + 2, start + 1, start, start + 3, start + 2);
         }
       }
     }
