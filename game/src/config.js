@@ -3,6 +3,9 @@
 // nothing; every TURN_SECONDS the whole hollow tips a quarter turn around one fixed world axis,
 // so "down" moves a quarter turn too and everything loose falls somewhere new.
 
+/** The fixed simulation step, in seconds: the loop advances the run in these slices. */
+export const STEP = 1 / 60;
+
 /** Voxels per side of the world grid. */
 export const WORLD = 80;
 /** Voxels per side of one mesh chunk. */
