@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TURNSTONE — the hollow turns</title>
+<style>
+  :root {
+    --ink: #070a12;
+    --deep: #0d1220;
+    --amber: #ffc24a;
+    --amber-dim: #b9873a;
+    --teal: #59e0c8;
+    --paper: #f2ead6;
+    --rust: #e2543a;
+    --panel: rgba(10, 14, 24, 0.62);
+    --hair: rgba(255, 214, 150, 0.22);
+    --ui: "SFMono-Regular", "DejaVu Sans Mono", "Menlo", "Consolas", monospace;
+    --display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); }
+  body { color: var(--paper); font-family: var(--ui); -webkit-font-smoothing: antialiased; }
+  #world, #fx { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #fx { pointer-events: none; }
+  #vignette {
+    position: fixed; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 38%, rgba(0,0,0,0.55) 100%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.014) 0 1px, rgba(0,0,0,0) 1px 3px);
+  }
+  .hidden { display: none !important; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  .panel {
+    position: absolute; top: 18px; padding: 12px 15px; min-width: 208px;
+    background: var(--panel); border: 1px solid var(--hair);
+    border-radius: 2px; backdrop-filter: blur(3px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+  }
+  .panel.left { left: 18px; }
+  .panel.right { right: 18px; text-align: right; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .label { font-size: 10px; letter-spacing: 0.22em; color: rgba(242,234,214,0.55); }
+  .value { font-size: 15px; color: var(--amber); letter-spacing: 0.06em; }
+  .bar { margin: 7px 0 9px; height: 9px; background: rgba(255,255,255,0.08); border-radius: 1px; overflow: hidden; }
+  .bar.thin { height: 5px; }
+  #fuel-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #ff8a2b, var(--amber) 60%, #ffe9a8);
+    box-shadow: 0 0 14px rgba(255, 194, 74, 0.6);
+    transition: width 0.18s linear;
+  }
+  #fuel-fill.low { background: linear-gradient(90deg, #b3271a, var(--rust)); animation: pulse 0.9s infinite; }
+  @keyframes pulse { 50% { opacity: 0.55; } }
+  #turn-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #2f6f6a, var(--teal)); transition: width 0.15s linear; }
+  #turn-fill.soon { background: linear-gradient(90deg, #8a5a12, var(--amber)); }
+
+  #cinder-pips { display: flex; gap: 5px; margin: 2px 0 10px; }
+  .pip { width: 15px; height: 6px; background: rgba(255,255,255,0.12); border-radius: 1px; }
+  .pip.lit { background: var(--amber); box-shadow: 0 0 8px rgba(255,194,74,0.85); }
+
+  #compass {
+    position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 9px; padding: 7px 13px;
+    background: var(--panel); border: 1px solid var(--hair); border-radius: 2px;
+    font-size: 11px; letter-spacing: 0.18em; color: rgba(242,234,214,0.8);
+  }
+  #compass-arrow { display: inline-block; font-size: 15px; color: var(--amber); line-height: 1; }
+  #compass-dist { color: var(--paper); }
+
+  #reticle {
+    position: absolute; left: 50%; top: 50%; width: 22px; height: 22px;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(255,255,255,0.5); border-radius: 50%;
+  }
+  #reticle::before, #reticle::after {
+    content: ""; position: absolute; background: rgba(255,255,255,0.65);
+  }
+  #reticle::before { left: 50%; top: -5px; width: 1px; height: 7px; }
+  #reticle::after { left: 50%; bottom: -5px; width: 1px; height: 7px; }
+  #reticle.breaking { border-color: var(--amber); }
+  #break-wrap { position: absolute; left: 50%; top: calc(50% + 22px); width: 84px; height: 3px; transform: translateX(-50%); background: rgba(255,255,255,0.12); }
+  #break-ring { height: 100%; width: 100%; transform-origin: left center; transform: scaleX(0); background: var(--amber); }
+
+  #hotbar {
+    position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px;
+  }
+  .slot {
+    position: relative; width: 58px; height: 58px; background: rgba(8,11,19,0.72);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 2px;
+  }
+  .slot.active { border-color: var(--amber); box-shadow: 0 0 0 1px rgba(255,194,74,0.5), 0 0 18px rgba(255,194,74,0.25); }
+  .slot.empty { opacity: 0.42; }
+  .slot .icon { position: absolute; inset: 7px; background-size: 800% 800%; image-rendering: pixelated; }
+  .slot .key { position: absolute; top: 2px; left: 4px; font-size: 9px; color: rgba(242,234,214,0.5); }
+  .slot .count { position: absolute; bottom: 2px; right: 5px; font-size: 11px; color: var(--paper); }
+
+  #banner {
+    position: absolute; left: 50%; top: 15%; transform: translate(-50%, -6px);
+    font-family: var(--display); font-size: 30px; letter-spacing: 0.2em;
+    color: #fff3d6; text-shadow: 0 2px 24px rgba(255,170,60,0.55), 0 0 2px #000;
+    opacity: 0; transition: opacity 0.25s, transform 0.25s; white-space: nowrap;
+  }
+  #banner.shown { opacity: 1; transform: translate(-50%, 0); }
+  #prompt {
+    position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%);
+    font-size: 11px; letter-spacing: 0.24em; color: rgba(255,236,205,0.78);
+    opacity: 0; transition: opacity 0.2s;
+  }
+  #prompt.shown { opacity: 1; }
+  #look-hint {
+    position: absolute; left: 50%; top: 58%; transform: translateX(-50%);
+    font-size: 11px; letter-spacing: 0.2em; color: rgba(255,236,205,0.6);
+  }
+
+  /* ---------- title and end cards ---------- */
+  .screen {
+    position: fixed; inset: 0; display: none; place-items: center;
+    background: radial-gradient(ellipse at 50% 40%, rgba(9,12,20,0.35), rgba(6,8,14,0.92) 78%);
+  }
+  .screen.shown { display: grid; }
+  .card { width: min(680px, 88vw); text-align: center; }
+  .eyebrow { font-size: 10px; letter-spacing: 0.42em; color: var(--teal); margin-bottom: 14px; }
+  h1 {
+    font-family: var(--display); font-weight: 500; margin: 0;
+    font-size: clamp(54px, 9vw, 92px); letter-spacing: 0.16em; line-height: 0.95;
+    color: #fff4dc; text-shadow: 0 0 60px rgba(255,171,63,0.35);
+  }
+  .tag { margin: 14px 0 0; font-size: 12px; letter-spacing: 0.26em; color: var(--amber); text-transform: uppercase; }
+  .blurb { margin: 22px auto 0; max-width: 560px; font-size: 13.5px; line-height: 1.75; color: rgba(242,234,214,0.78); }
+  .blurb b { color: #ffe7b8; font-weight: 600; }
+  .keys {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 26px;
+    margin: 26px auto 0; max-width: 520px; font-size: 11.5px; letter-spacing: 0.08em;
+    color: rgba(242,234,214,0.6); text-align: left;
+  }
+  .keys kbd {
+    font-family: var(--ui); color: var(--amber); background: rgba(255,194,74,0.1);
+    border: 1px solid rgba(255,194,74,0.28); border-radius: 2px; padding: 1px 6px; margin-right: 7px;
+  }
+  button {
+    margin-top: 30px; padding: 14px 34px; font-family: var(--ui); font-size: 12px;
+    letter-spacing: 0.3em; color: #14100a; background: linear-gradient(180deg, #ffd97a, var(--amber));
+    border: 0; border-radius: 2px; cursor: pointer; box-shadow: 0 10px 40px rgba(255,178,60,0.28);
+  }
+  button:hover { filter: brightness(1.08); }
+  .fine { margin-top: 18px; font-size: 10px; letter-spacing: 0.2em; color: rgba(242,234,214,0.35); }
+  #end .card { max-width: 560px; }
+  #end-title { font-family: var(--display); font-size: clamp(30px, 5vw, 46px); letter-spacing: 0.14em; color: #fff4dc; margin: 0; }
+  #end.won #end-title { color: #ffe6a8; text-shadow: 0 0 50px rgba(255,190,90,0.6); }
+  #end:not(.won) #end-title { color: #f0b6a8; }
+  #end-body { margin: 18px 0 0; font-size: 13px; line-height: 1.7; color: rgba(242,234,214,0.72); }
+  .scoreline { margin-top: 22px; display: flex; justify-content: center; align-items: baseline; gap: 14px; }
+  .scoreline .big { font-family: var(--display); font-size: 46px; color: var(--amber); }
+  .scoreline .small { font-size: 10px; letter-spacing: 0.26em; color: rgba(242,234,214,0.45); }
+</style>
+</head>
+<body>
+<canvas id="world" aria-label="Turnstone: a voxel sandbox inside a hollow cube that turns a quarter turn every forty seconds"></canvas>
+<canvas id="fx"></canvas>
+<div id="vignette"></div>
+
+<div id="hud" class="hidden">
+  <div class="panel left">
+    <div class="row"><span class="label">LANTERN</span><span id="fuel-num" class="value">100</span></div>
+    <div class="bar"><div id="fuel-fill"></div></div>
+    <div class="row"><span class="label">CINDERS</span><span id="cinder-num" class="value">0/8</span></div>
+    <div id="cinder-pips"></div>
+    <div class="row"><span class="label">SCORE</span><span id="score" class="value">0</span></div>
+  </div>
+  <div class="panel right">
+    <div class="row"><span class="label" id="turn-label">NEXT TURN</span><span id="turn-num" class="value">40s</span></div>
+    <div class="bar thin"><div id="turn-fill"></div></div>
+    <div class="row"><span class="label">TURNS</span><span id="turns" class="value">0</span></div>
+  </div>
+  <div id="compass" class="hidden">
+    <span id="compass-arrow">▲</span>
+    <span id="compass-label">CINDER</span>
+    <span id="compass-dist">0m</span>
+  </div>
+  <div id="reticle"></div>
+  <div id="break-wrap"><div id="break-ring"></div></div>
+  <div id="banner"></div>
+  <div id="prompt"></div>
+  <div id="hotbar"></div>
+  <div id="look-hint" class="hidden">CLICK TO LOOK</div>
+</div>
+
+<div id="title" class="screen shown">
+  <div class="card">
+    <div class="eyebrow">A VOXEL SANDBOX WITH ONE RULE BENT</div>
+    <h1>TURNSTONE</h1>
+    <p class="tag">the hollow turns a quarter turn every forty seconds</p>
+    <p class="blurb">
+      A cube of stone, carved hollow, hanging in the dark. Eight <b>Cinders</b> are buried in its
+      six walls and your lantern is already burning down. Every forty seconds the whole hollow
+      <b>tips a quarter turn</b>: the floor becomes a wall, the wall becomes a ceiling, the gravel
+      pours into new piles, and the cinder you were walking towards is overhead. Find all eight,
+      wake the <b>Heart</b> at the centre, and <b>build your way to it</b> before the light goes out.
+    </p>
+    <div class="keys">
+      <div><kbd>WASD</kbd>walk</div>
+      <div><kbd>SPACE</kbd>jump or climb</div>
+      <div><kbd>MOUSE</kbd>look</div>
+      <div><kbd>LMB</kbd>mine, hold</div>
+      <div><kbd>RMB</kbd>place a block</div>
+      <div><kbd>1-5</kbd>pick a block</div>
+      <div><kbd>E</kbd>wake the Heart</div>
+      <div><kbd>R</kbd>new hollow</div>
+    </div>
+    <button id="start-btn">BEGIN THE DESCENT</button>
+    <div class="fine">BEST SCORE <span id="best-score">0</span></div>
+  </div>
+</div>
+
+<div id="end" class="screen">
+  <div class="card">
+    <div class="eyebrow">RUN OVER</div>
+    <h2 id="end-title">THE LANTERN DIED</h2>
+    <p id="end-body"></p>
+    <div class="scoreline"><span class="big" id="end-score">0</span><span class="small">SCORE</span></div>
+    <div class="fine" id="end-best"></div>
+    <button id="again-btn">DESCEND AGAIN</button>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

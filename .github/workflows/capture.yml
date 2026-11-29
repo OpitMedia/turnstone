@@ -1,0 +1,52 @@
+# Takes the entry's screenshots in a real desktop Chromium on a Linux desktop, then hands the
+# images back as a build artifact. The game itself is static files: this job only opens them.
+name: capture
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'game/**'
+      - 'tools/**'
+      - '.github/workflows/capture.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Chromium for Playwright
+        run: |
+          npm init -y > /dev/null
+          npm install playwright@1.49.1 --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Headless gameplay checks
+        run: node tools/sim.mjs 7
+
+      - name: Serve the game and capture the screenshots
+        run: |
+          node serve.ts --port 8080 > /tmp/serve.log 2>&1 &
+          sleep 2
+          cat /tmp/serve.log
+          node tools/capture.mjs http://127.0.0.1:8080/ 7
+          ls -la screenshots
+
+      - name: Keep the screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: |
+            screenshots/*.jpg
+            shots-extra-lose.jpg
+          if-no-files-found: error
